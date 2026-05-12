@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>2048 — Premium Puzzle Game</title>
+  <meta name="description" content="Play the classic 2048 puzzle game with stunning visuals, smooth animations, and satisfying sound effects.">
+  <meta name="theme-color" content="#0f0f1a">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23edc22e'/><text x='50' y='62' font-family='sans-serif' font-size='32' font-weight='900' fill='%23fff' text-anchor='middle'>2048</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div class="loading-screen" id="loading-screen">
+    <div class="loader-content">
+      <div class="loader-tiles">
+        <div class="loader-tile lt-1">2</div>
+        <div class="loader-tile lt-2">0</div>
+        <div class="loader-tile lt-3">4</div>
+        <div class="loader-tile lt-4">8</div>
+      </div>
+      <div class="loader-glow"></div>
+      <p class="loader-text">Loading<span class="loader-dots"></span></p>
+      <div class="loader-bar"><div class="loader-bar-fill" id="loader-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Particle Canvas (merge particles + win confetti) -->
+  <canvas id="particle-canvas"></canvas>
+
+  <div class="app-container" id="app-container" style="opacity:0">
+    <!-- Header Row -->
+    <div class="header-row">
+      <header class="header">
+        <h1 class="game-title">2048</h1>
+        <p class="game-subtitle">Join the tiles, get to <strong>2048!</strong></p>
+      </header>
+      <div class="header-actions">
+        <button class="icon-btn" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">
+          <svg id="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <button class="icon-btn" id="stats-btn" title="Stats" aria-label="Statistics">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="2" width="4" height="19"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Score + Info Bar -->
+    <div class="score-bar">
+      <div class="score-box" id="score-box">
+        <span class="score-label">SCORE</span>
+        <span class="score-value" id="score-value">0</span>
+        <div id="score-float" class="score-float"></div>
+      </div>
+      <div class="score-box">
+        <span class="score-label">BEST</span>
+        <span class="score-value" id="best-value">0</span>
+      </div>
+      <div class="info-pill" id="move-counter" title="Moves">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        <span id="move-value">0</span>
+      </div>
+      <div class="info-pill" id="timer-display" title="Time">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span id="timer-value">0:00</span>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <button class="btn btn-new" id="new-game-btn">New Game</button>
+      <button class="btn btn-undo" id="undo-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        Undo
+      </button>
+    </div>
+
+    <!-- Game Board -->
+    <main class="board-wrapper">
+      <div class="game-board" id="game-board">
+        <div class="grid-bg">
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+        </div>
+        <div class="tile-container" id="tile-container"></div>
+        <!-- Game Over -->
+        <div class="overlay" id="game-over">
+          <div class="overlay-content">
+            <h2 class="overlay-title">Game Over</h2>
+            <p class="overlay-score">Score: <span id="final-score">0</span></p>
+            <button class="btn btn-new overlay-btn" id="retry-btn">Try Again</button>
+          </div>
+        </div>
+        <!-- Win -->
+        <div class="overlay overlay-win" id="win-screen">
+          <div class="overlay-content">
+            <div class="win-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div>
+            <h2 class="overlay-title overlay-title-win">You Win!</h2>
+            <p class="overlay-score">Score: <span id="win-score">0</span></p>
+            <button class="btn btn-new overlay-btn" id="win-new-btn">New Game</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p class="instructions">
+        <span class="key-hint">⬆⬇⬅➡</span> or <span class="key-hint">WASD</span> to move &bull; Swipe on mobile
+      </p>
+    </footer>
+  </div>
+
+  <!-- Stats Modal -->
+  <div class="modal-overlay" id="stats-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Statistics</h2>
+        <button class="icon-btn modal-close" id="stats-close">&times;</button>
+      </div>
+      <div class="stats-grid" id="stats-grid"></div>
+      <button class="btn btn-new modal-reset" id="stats-reset">Reset Stats</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

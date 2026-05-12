@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>2048 — Premium Puzzle Game</title>
+  <meta name="description" content="Play the classic 2048 puzzle game with stunning dark-mode visuals, smooth animations, and satisfying sound effects.">
+  <meta property="og:title" content="2048 — Premium Puzzle Game">
+  <meta property="og:description" content="Slide, merge, and reach 2048 in this beautifully crafted puzzle game.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div class="loading-screen" id="loading-screen">
+    <div class="loader-content">
+      <div class="loader-tiles">
+        <div class="loader-tile lt-1">2</div>
+        <div class="loader-tile lt-2">0</div>
+        <div class="loader-tile lt-3">4</div>
+        <div class="loader-tile lt-4">8</div>
+      </div>
+      <div class="loader-glow"></div>
+      <p class="loader-text">Loading<span class="loader-dots"></span></p>
+      <div class="loader-bar">
+        <div class="loader-bar-fill" id="loader-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-container" id="app-container" style="opacity:0">
+    <!-- Header -->
+    <header class="header">
+      <h1 class="game-title">2048</h1>
+      <p class="game-subtitle">Join the tiles, get to <strong>2048!</strong></p>
+    </header>
+
+    <!-- Score Bar -->
+    <div class="score-bar">
+      <div class="score-box" id="score-box">
+        <span class="score-label">SCORE</span>
+        <span class="score-value" id="score-value">0</span>
+        <div id="score-float" class="score-float"></div>
+      </div>
+      <div class="score-box">
+        <span class="score-label">BEST</span>
+        <span class="score-value" id="best-value">0</span>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <button class="btn btn-new" id="new-game-btn">New Game</button>
+      <button class="btn btn-undo" id="undo-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        Undo
+      </button>
+    </div>
+
+    <!-- Game Board -->
+    <main class="board-wrapper">
+      <div class="game-board" id="game-board">
+        <!-- Background grid cells -->
+        <div class="grid-bg">
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+        </div>
+        <!-- Tile layer -->
+        <div class="tile-container" id="tile-container"></div>
+
+        <!-- Game Over Overlay -->
+        <div class="overlay" id="game-over">
+          <div class="overlay-content">
+            <h2 class="overlay-title">Game Over</h2>
+            <p class="overlay-score">Score: <span id="final-score">0</span></p>
+            <button class="btn btn-new overlay-btn" id="retry-btn">Try Again</button>
+          </div>
+        </div>
+
+        <!-- Win Overlay -->
+        <div class="overlay overlay-win" id="win-screen">
+          <div class="overlay-content">
+            <div class="win-icon">🏆</div>
+            <h2 class="overlay-title overlay-title-win">You Win!</h2>
+            <p class="overlay-score">Score: <span id="win-score">0</span></p>
+            <button class="btn btn-new overlay-btn" id="win-new-btn">New Game</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p class="instructions">
+        <span class="key-hint">⬆⬇⬅➡</span> or <span class="key-hint">WASD</span> to move &bull; Swipe on mobile
+      </p>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
